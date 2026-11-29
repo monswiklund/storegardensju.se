@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { Sprout } from "lucide-react";
 import "./SectionHeader.css";
 
@@ -19,15 +18,5 @@ function SectionHeader({ id, eyebrow, title, lead, align = "center", icon: Icon 
     </header>
   );
 }
-
-SectionHeader.propTypes = {
-  id: PropTypes.string,
-  eyebrow: PropTypes.string,
-  title: PropTypes.node.isRequired,
-  lead: PropTypes.node,
-  align: PropTypes.oneOf(["center", "left"]),
-  icon: PropTypes.elementType,
-  as: PropTypes.oneOf(["h1", "h2", "h3"]),
-};
 
 export default SectionHeader;

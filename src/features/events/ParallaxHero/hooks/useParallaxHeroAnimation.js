@@ -94,7 +94,8 @@ function useParallaxHeroAnimation({ isEnabled }) {
   const backgroundRef = useRef(null);
 
   useLayoutEffect(() => {
-    if (!isEnabled) {
+    // App no longer kills ScrollTriggers under reduced motion, so the guard lives here.
+    if (!isEnabled || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       return undefined;
     }
 

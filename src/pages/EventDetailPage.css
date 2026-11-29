@@ -32,6 +32,8 @@
 .event-page__hero {
   display: grid;
   gap: clamp(1.75rem, 4vw, 2.5rem);
+  /* One column no wider than the page, so the sized cover frame cannot widen it. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     "head"
     "cover"
@@ -146,6 +148,16 @@
   max-width: 100%;
   height: auto;
   max-height: min(78vh, 900px);
+}
+
+/* With the photo's shape known, the frame is as wide as the tallest allowed photo of that shape,
+   so its height is set before the photo loads and the text below does not jump. */
+.event-page__cover button.is-sized {
+  width: calc(min(78vh, 900px) * var(--cover-ratio));
+}
+
+.event-page__cover button.is-sized img {
+  width: 100%;
 }
 
 .event-page__cover button:focus-visible,

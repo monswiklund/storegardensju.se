@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import PropTypes from "prop-types";
 import "./CategoryToggle.css";
 import { useSiteCopy } from "../../../hooks/usePageCopy.js";
 
@@ -171,17 +170,5 @@ function CategoryToggle({ categories, activeCategory, onCategoryChange, classNam
         </div>
     );
 }
-
-CategoryToggle.propTypes = {
-    categories: PropTypes.arrayOf(
-        PropTypes.shape({
-            id: PropTypes.string.isRequired,
-            name: PropTypes.string.isRequired,
-            images: PropTypes.array.isRequired,
-        })
-    ).isRequired,
-    activeCategory: PropTypes.string.isRequired,
-    onCategoryChange: PropTypes.func.isRequired,
-};
 
 export default CategoryToggle;

@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowUpRight, ExternalLink, Loader2, Mail, MapPin } from "lucide-react";
@@ -85,11 +84,6 @@ function askHref(title, photo, number) {
   return `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`;
 }
 
-EventLinks.propTypes = {
-  links: PropTypes.arrayOf(PropTypes.shape({ href: PropTypes.string.isRequired, label: PropTypes.string })).isRequired,
-  fallbackLabel: PropTypes.string,
-};
-
 function EventDetailPage() {
   const { slug } = useParams();
   const siteCopy = useSiteCopy();
@@ -157,6 +151,8 @@ function EventDetailPage() {
   }
 
   const [cover, ...rest] = photos;
+  // Known dimensions let the cover frame take its size before the photo loads (no layout shift).
+  const coverRatio = cover?.width && cover?.height ? cover.width / cover.height : null;
   const status = doc.status === "cancelled" ? siteCopy("ui.cancelled", "Inställt") : past ? siteCopy("event-page.past") : event.spots;
   // A past event shows only its own links, not the course page an upcoming one points to for booking.
   const links = (past ? doc.links : event.links).filter((link) => link?.href);
@@ -203,6 +199,8 @@ function EventDetailPage() {
             <figure className="event-page__cover">
               <button
                 type="button"
+                className={coverRatio ? "is-sized" : undefined}
+                style={coverRatio ? { "--cover-ratio": coverRatio } : undefined}
                 onClick={() => lightbox.openLightbox(0)}
                 data-lightbox-index={0}
                 aria-label={`${siteCopy("event-page.show-larger")}: ${cover.caption || cover.alt || event.title}`}

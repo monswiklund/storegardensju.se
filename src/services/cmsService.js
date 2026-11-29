@@ -1,6 +1,5 @@
-import initialCmsData from "../data/initialCmsData.json";
 import CMS_CONTENT from "../data/cmsContent.generated.js";
-import { normalizePageAppearance, projectPage } from "../data/cmsProjection.js";
+import { fetchAllPublished, normalizePageAppearance, projectPage } from "../data/cmsProjection.js";
 
 export function getCmsUrl() {
   const configured = import.meta.env.VITE_CMS_URL?.trim();
@@ -46,10 +45,9 @@ const pageContentCache = new Map();
 const compiledPageContent = new Map();
 
 // What a page shows before (or without) a live answer: the CMS export baked into this build, or
-// the checked-in fixture where nothing was exported (local development and tests).
-function initPageContentCache() {
-  const pages = CMS_CONTENT?.pages || initialCmsData || {};
-  const source = CMS_CONTENT?.pages ? "snapshot" : "fixture";
+// the checked-in fixture where nothing was exported (local development and tests). The fixture is
+// loaded on demand, so a build with a snapshot does not ship it.
+function fillPageContentCache(pages, source) {
   for (const [slug, page] of Object.entries(pages)) {
     const content = frozenPage(page, source);
     compiledPageContent.set(slug, content);
@@ -57,7 +55,9 @@ function initPageContentCache() {
   }
 }
 
-initPageContentCache();
+export const cmsFixtureReady = CMS_CONTENT?.pages
+  ? Promise.resolve(fillPageContentCache(CMS_CONTENT.pages, "snapshot"))
+  : import("../data/initialCmsData.json").then((fixture) => fillPageContentCache(fixture.default || {}, "fixture"));
 
 export function getPageContentSync(slug) {
   return pageContentCache.get(slug) || null;
@@ -101,8 +101,9 @@ export function fetchPageContent(slug) {
         if (live.found) pageContentCache.set(slug, live);
         return pageContentCache.get(slug) || live;
       })
-      .catch(() => {
+      .catch(async () => {
         pageRequests.delete(slug);
+        await cmsFixtureReady;
         return pageContentCache.get(slug) || missingPage("none");
       });
 
@@ -116,29 +117,17 @@ export function fetchPageCopy(slug) {
   return fetchPageContent(slug).then((content) => content.copy);
 }
 
-/** Fetch published products from CMS */
+/**
+ * All published products from the CMS. A failed read reaches the caller: the snapshot has no
+ * Stripe price ids, so it cannot stand in for a shop that sells.
+ */
 export function fetchShopProducts(category) {
   if (!shopProductsRequest) {
-    const cmsUrl = getCmsUrl();
-    const query = new URLSearchParams({
-      limit: "50",
-      depth: "1",
+    shopProductsRequest = fetchAllPublished(getCmsUrl(), "shop-products").catch((error) => {
+      shopProductsRequest = null;
+      console.warn("Shop products request failed", error);
+      throw error;
     });
-
-    shopProductsRequest = fetch(`${cmsUrl}/api/shop-products?${query}`, {
-      headers: { Accept: "application/json" },
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Shop products request failed with status ${response.status}`);
-        }
-        return response.json();
-      })
-      .then((data) => (Array.isArray(data?.docs) ? data.docs : []))
-      .catch(() => {
-        shopProductsRequest = null;
-        return [];
-      });
   }
 
   return shopProductsRequest.then((products) => {

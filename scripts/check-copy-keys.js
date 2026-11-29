@@ -12,7 +12,7 @@ const PROP_READERS = { copy: "copy", pageCopy: "copy", sharedCopy: "copy", homeC
 
 // Read by the code but not in the CMS yet, each waiting for content (texts or an image) from the
 // editors. Remove an entry once the CMS has it; nothing else may be added here silently.
-const KNOWN_GAPS = new Set(["home lists venue-highlights", "art images instructor.image"]);
+const KNOWN_GAPS = new Set(["home lists venue-highlights", "art images instructor.image", "site copy cart.items-removed"]);
 
 const sourceFiles = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

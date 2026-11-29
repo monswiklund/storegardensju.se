@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import PropTypes from "prop-types";
+import { useMemo } from "react";
 import {
   featuredGalleryImages,
 } from "../../../data/homeContent.js";
 import useIntersectionObserver from "../../../hooks/useIntersectionObserver";
 import "./FeaturedGallery.css";
-import { fetchGalleryCategories } from "../../../services/galleryService";
+import useGalleryCategories from "../../../hooks/useGalleryCategories.js";
 import galleryOrder from "../../../data/gallery-order.json";
 import { normalizeGalleryData } from "../../gallery/normalizeGalleryData";
 import usePageCopy from "../../../hooks/usePageCopy.js";
@@ -19,25 +18,7 @@ function HomeFeaturedGallery({ onViewAll }) {
     triggerOnce: false, // Re-trigger to pause/resume animation
   });
 
-  const [galleryData, setGalleryData] = useState(null);
-
-  useEffect(() => {
-    let isMounted = true;
-    fetchGalleryCategories()
-      .then((data) => {
-        if (isMounted) {
-          setGalleryData(data);
-        }
-      })
-      .catch(() => {
-        if (isMounted) {
-          setGalleryData(null);
-        }
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  const galleryData = useGalleryCategories();
 
   const featuredImages = useMemo(() => {
     const normalized = normalizeGalleryData(galleryData);
@@ -58,6 +39,8 @@ function HomeFeaturedGallery({ onViewAll }) {
         return {
           src: img.path,
           alt: img.displayName || img.title || img.alt || "",
+          width: img.width,
+          height: img.height,
         };
       })
       .filter(Boolean);
@@ -86,7 +69,7 @@ function HomeFeaturedGallery({ onViewAll }) {
               }
             }}
           >
-            <img src={image.src} alt={image.alt} loading="eager" />
+            <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" />
             <div className="featured-text-overlay">
               <h3 className="featured-title">
                 {copy("venue.title")}
@@ -106,9 +89,5 @@ function HomeFeaturedGallery({ onViewAll }) {
     </div>
   );
 }
-
-HomeFeaturedGallery.propTypes = {
-  onViewAll: PropTypes.func.isRequired,
-};
 
 export default HomeFeaturedGallery;

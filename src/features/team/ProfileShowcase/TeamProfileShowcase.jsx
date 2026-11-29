@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import PropTypes from "prop-types";
 import { Image as ImageIcon, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { canonicalPath } from "../../../config/routes.js";
 import "./ProfileShowcase.css";
@@ -223,44 +222,6 @@ const TeamProfileShowcase = ({ profile }) => {
       )}
     </div>
   );
-};
-
-TeamProfileShowcase.propTypes = {
-  profile: PropTypes.shape({
-    title: PropTypes.string,
-    about: PropTypes.string,
-    texts: PropTypes.arrayOf(PropTypes.string),
-    listItems: PropTypes.arrayOf(PropTypes.string),
-    imageSrc: PropTypes.string,
-    imageAlt: PropTypes.string,
-    contact: PropTypes.shape({
-      phone: PropTypes.string,
-      email: PropTypes.string,
-      address: PropTypes.string,
-      linkedin: PropTypes.string,
-      github: PropTypes.string,
-      instagram: PropTypes.string,
-      webpage: PropTypes.string,
-    }),
-    actions: PropTypes.arrayOf(
-      PropTypes.shape({
-        label: PropTypes.string.isRequired,
-        href: PropTypes.string.isRequired,
-        primary: PropTypes.bool,
-        external: PropTypes.bool,
-      }),
-    ),
-    portfolio: PropTypes.arrayOf(
-      PropTypes.shape({
-        src: PropTypes.string,
-        alt: PropTypes.string,
-        caption: PropTypes.string,
-        title: PropTypes.string,
-        tags: PropTypes.arrayOf(PropTypes.string),
-        link: PropTypes.string,
-      }),
-    ),
-  }).isRequired,
 };
 
 export default TeamProfileShowcase;

@@ -5,17 +5,15 @@ import { visualizer } from 'rollup-plugin-visualizer'
 export default defineConfig({
   plugins: [
     react(),
-    visualizer({
+    // Bundle report, only on `ANALYZE=1 npx vite build`.
+    process.env.ANALYZE && visualizer({
       filename: 'dist/stats.html',
       open: false,
       gzipSize: true,
       brotliSize: true,
-    })
+    }),
   ],
   base: '/',
-  optimizeDeps: {
-    force: true,
-  },
   build: {
     outDir: 'dist',
     assetsDir: 'assets',
@@ -59,7 +57,7 @@ export default defineConfig({
     // Optimize chunk size
     chunkSizeWarningLimit: 600,
     minify: 'esbuild',
-    target: 'es2015'
+    target: 'es2020'
   },
   // Optimize dev server
   server: {
@@ -75,8 +73,6 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/__api/, ''),
       },
     },
-    // Support client-side routing
-    historyApiFallback: true
   },
   test: {
     environment: 'jsdom',

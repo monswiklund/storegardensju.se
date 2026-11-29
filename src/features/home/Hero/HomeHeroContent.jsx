@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { Calendar, Image, MapPin, Mail } from "lucide-react";
 import HomeHeroCarousel from "./HomeHeroCarousel";
 
@@ -58,7 +57,15 @@ function HomeHeroContent({
 
   return (
     <div className="hero-content" data-cms-hero-content ref={ref}>
-      {logo ? <img className="hero-logo-mark" src={logo} alt="" /> : null}
+      {logo ? <img
+          className="hero-logo-mark"
+          src={logo}
+          width="1112"
+          height="399"
+          fetchPriority="high"
+          decoding="async"
+          alt=""
+        /> : null}
       {title ? <h1>{title}</h1> : null}
       {subtitle ? <p className="hero-subtitle">{subtitle}</p> : null}
       {paragraphs[0] ? <p>{String(paragraphs[0])}</p> : null}
@@ -131,28 +138,5 @@ function HomeHeroContent({
     </div>
   );
 }
-
-HomeHeroContent.propTypes = {
-  logo: PropTypes.string,
-  title: PropTypes.string,
-  subtitle: PropTypes.string,
-  paragraphs: PropTypes.arrayOf(PropTypes.string),
-  primaryCta: PropTypes.shape({
-    label: PropTypes.string.isRequired,
-    ariaLabel: PropTypes.string,
-  }),
-  secondaryCtas: PropTypes.arrayOf(
-    PropTypes.shape({
-      label: PropTypes.string.isRequired,
-      ariaLabel: PropTypes.string,
-      type: PropTypes.oneOf(["route", "external"]),
-      to: PropTypes.string,
-      href: PropTypes.string,
-    })
-  ),
-  onPrimaryClick: PropTypes.func,
-  onRouteClick: PropTypes.func,
-  ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
-};
 
 export default HomeHeroContent;

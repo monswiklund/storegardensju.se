@@ -77,6 +77,35 @@ export function projectMedia(media, cmsUrl) {
   };
 }
 
+/**
+ * A gallery photo with only what galleryService turns into the gallery and the home strips:
+ * the original, three size URLs, the category and the editors' ordering fields.
+ */
+export function projectGalleryMedia(doc, cmsUrl) {
+  const sizeUrl = (name) => absolute(doc?.sizes?.[name]?.url, cmsUrl);
+  return {
+    id: doc.id,
+    legacyId: optionalText(doc.legacyId),
+    filename: optionalText(doc.filename),
+    displayName: optionalText(doc.displayName),
+    alt: optionalText(doc.alt),
+    category: optionalText(doc.category),
+    url: absolute(doc.url, cmsUrl),
+    externalUrl: absolute(doc.externalUrl, cmsUrl),
+    thumbnailURL: absolute(doc.thumbnailURL, cmsUrl),
+    width: optionalNumber(doc.width),
+    height: optionalNumber(doc.height),
+    sizes: Object.fromEntries(
+      ["thumbnail", "card", "medium"].filter(sizeUrl).map((name) => [name, { url: sizeUrl(name) }]),
+    ),
+    order: optionalNumber(doc.order),
+    allOrder: optionalNumber(doc.allOrder),
+    featured: Boolean(doc.featured),
+    galleryFeatured: Boolean(doc.galleryFeatured),
+    updatedAt: optionalText(doc.updatedAt),
+  };
+}
+
 /** One published page, in the shape page components read. Empty values stay empty. */
 export function projectPage(doc, cmsUrl) {
   const rows = Array.isArray(doc?.copy) ? doc.copy : [];
@@ -223,12 +252,12 @@ export function projectCoursePass(doc) {
  * a failed or malformed page, or fewer documents than the CMS reported, is never treated as
  * "these are all of them".
  */
-export async function fetchAllPublished(cmsUrl, collection, { depth = 1, fetchImpl = fetch, pageSize = 100 } = {}) {
+export async function fetchAllPublished(cmsUrl, collection, { depth = 1, fetchImpl = fetch, pageSize = 100, where = {} } = {}) {
   const docs = [];
   let totalDocs = null;
   for (let page = 1; ; page += 1) {
     // Sorting by id keeps page boundaries stable while editors keep working.
-    const query = new URLSearchParams({ limit: String(pageSize), page: String(page), depth: String(depth), sort: "id" });
+    const query = new URLSearchParams({ limit: String(pageSize), page: String(page), depth: String(depth), sort: "id", ...where });
     const response = await fetchImpl(`${cmsUrl}/api/${collection}?${query}`, { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error(`/api/${collection} svarade ${response.status}`);
     const data = await response.json();

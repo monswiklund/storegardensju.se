@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { useState, useEffect, useRef } from "react";
 import Masonry from "react-masonry-css";
 import { useSiteCopy } from "../../../../hooks/usePageCopy.js";
@@ -115,20 +114,5 @@ function GalleryGrid({
     </>
   );
 }
-
-GalleryGrid.propTypes = {
-  images: PropTypes.arrayOf(
-    PropTypes.shape({
-      thumbnail: PropTypes.string,
-      thumbnailAlt: PropTypes.string,
-      galleryPath: PropTypes.string,
-      filename: PropTypes.string,
-      original: PropTypes.string,
-      width: PropTypes.number,
-      height: PropTypes.number,
-    })
-  ).isRequired,
-  onImageSelect: PropTypes.func.isRequired,
-};
 
 export default GalleryGrid;

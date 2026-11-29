@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ExploreMore } from "../../../components";
@@ -76,10 +75,5 @@ function ProductRecommendations({ products, currentProduct }) {
     </section>
   );
 }
-
-ProductRecommendations.propTypes = {
-  products: PropTypes.arrayOf(PropTypes.object).isRequired,
-  currentProduct: PropTypes.object,
-};
 
 export default ProductRecommendations;

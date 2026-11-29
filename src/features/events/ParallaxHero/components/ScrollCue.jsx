@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { ChevronDown } from "lucide-react";
 import { useSiteCopy } from "../../../../hooks/usePageCopy.js";
 
@@ -15,9 +14,5 @@ function ScrollCue({ onClick = undefined }) {
     </button>
   );
 }
-
-ScrollCue.propTypes = {
-  onClick: PropTypes.func,
-};
 
 export default ScrollCue;

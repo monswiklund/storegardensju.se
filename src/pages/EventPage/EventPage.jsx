@@ -63,6 +63,8 @@ function EventPage() {
   const copy = usePageCopy("event");
   const siteCopy = useSiteCopy();
   const media = usePageMedia("event");
+  const heroCard = media("hero.background", "/images/event/hero/hero.webp", "card");
+  const heroFull = media("hero.background", "/images/event/hero/hero.webp", "hero");
   const list = usePageLists("event");
   const eventTypes = EVENT_TYPES_CONFIG.map((item, index) => ({
     ...item,
@@ -106,7 +108,10 @@ function EventPage() {
           data-cms-hero
           data-cms-hero-visual
           className="event-hero"
-          style={{ backgroundImage: media("hero.background", "/images/event/hero/hero.webp", "hero") ? `url(${media("hero.background", "/images/event/hero/hero.webp", "hero")})` : "none" }}
+          style={{
+            "--hero-bg-card": heroCard ? `url(${heroCard})` : "none",
+            "--hero-bg-full": heroFull ? `url(${heroFull})` : "none",
+          }}
           aria-labelledby="event-heading"
         >
           <div className="event-hero__inner" data-cms-hero-content>

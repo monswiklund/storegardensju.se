@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -266,22 +265,5 @@ function GalleryLightbox({
     document.body
   );
 }
-
-GalleryLightbox.propTypes = {
-  isOpen: PropTypes.bool.isRequired,
-  images: PropTypes.array.isRequired,
-  currentIndex: PropTypes.number.isRequired,
-  currentImage: PropTypes.object,
-  onClose: PropTypes.func.isRequired,
-  onNext: PropTypes.func.isRequired,
-  onPrevious: PropTypes.func.isRequired,
-  onSelectImage: PropTypes.func.isRequired,
-  dialogRef: PropTypes.any,
-  closeButtonRef: PropTypes.any,
-  // The grid tile showing image `index`, for the photo to grow out of and return to.
-  tileFor: PropTypes.func,
-  // A control for the photo shown, under its caption (e.g. a link to ask about the work).
-  action: PropTypes.node,
-};
 
 export default GalleryLightbox;

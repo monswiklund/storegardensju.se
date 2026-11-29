@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { services } from "../../../data/homeContent.js";
@@ -82,17 +81,5 @@ function ExploreMore({
     </section>
   );
 }
-
-ExploreMore.propTypes = {
-  ids: PropTypes.arrayOf(PropTypes.string),
-  exclude: PropTypes.arrayOf(PropTypes.string),
-  limit: PropTypes.number,
-  eyebrow: PropTypes.string,
-  title: PropTypes.string,
-  lead: PropTypes.string,
-  showMeta: PropTypes.bool,
-  headingId: PropTypes.string,
-  background: PropTypes.oneOf(["white", "alt", "green"]),
-};
 
 export default ExploreMore;

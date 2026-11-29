@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { flushSync } from "react-dom";
 import {
@@ -231,46 +230,5 @@ function PastEventsAccordion({ events }) {
     </div>
   );
 }
-
-PastEventsAccordion.propTypes = {
-  events: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.string,
-      title: PropTypes.string.isRequired,
-      date: PropTypes.string.isRequired,
-      time: PropTypes.string,
-      category: PropTypes.string,
-      description: PropTypes.string,
-      moments: PropTypes.arrayOf(
-        PropTypes.shape({
-          time: PropTypes.string.isRequired,
-          title: PropTypes.string.isRequired,
-          description: PropTypes.string,
-          tone: PropTypes.oneOf(["yoga", "creative"]),
-        })
-      ),
-      location: PropTypes.string,
-      artists: PropTypes.string,
-      link: PropTypes.string,
-      linkLabel: PropTypes.string,
-      links: PropTypes.arrayOf(
-        PropTypes.shape({
-          href: PropTypes.string.isRequired,
-          label: PropTypes.string,
-        })
-      ),
-      image: PropTypes.shape({
-        src: PropTypes.string,
-        alt: PropTypes.string,
-      }),
-      images: PropTypes.arrayOf(
-        PropTypes.shape({
-          src: PropTypes.string,
-          alt: PropTypes.string,
-        })
-      ),
-    })
-  ).isRequired,
-};
 
 export default PastEventsAccordion;

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useMemo, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import "./Hero.css";
 import { useSiteCopy } from "../../../hooks/usePageCopy.js";
-import { fetchGalleryCategories } from "../../../services/galleryService";
+import useGalleryCategories from "../../../hooks/useGalleryCategories.js";
 import {
   isAllGalleryCategory,
   normalizeGalleryData,
@@ -27,8 +27,12 @@ export const getHomeCarouselSlides = (galleryData) => {
     normalized.categories.find(isAllGalleryCategory);
 
   return (source?.images || [])
-    .map((image) => image.path)
-    .filter(Boolean)
+    .filter((image) => image.path)
+    // The strip crops to cover, so the cropped sizes are enough; the lightbox opens the original.
+    .map((image) => {
+      const card = image.cardPath || image.path;
+      return { original: image.path, card, thumbnail: image.thumbnailPath || card };
+    })
     .slice(0, HOME_CAROUSEL_IMAGE_LIMIT);
 };
 
@@ -39,7 +43,7 @@ const prefersReducedMotion = () =>
 const HomeHeroCarousel = () => {
   const siteCopy = useSiteCopy();
   const scrollerRef = useRef(null);
-  const [galleryData, setGalleryData] = useState(null);
+  const galleryData = useGalleryCategories();
   // Stopped by the visitor's button or their reduced-motion setting.
   const [isStopped, setIsStopped] = useState(prefersReducedMotion);
   const isStoppedRef = useRef(isStopped);
@@ -49,24 +53,6 @@ const HomeHeroCarousel = () => {
   const isDraggingRef = useRef(false);
   const posRef = useRef(0); // fractional scroll accumulator (scrollLeft may round to int)
 
-  useEffect(() => {
-    let isMounted = true;
-    fetchGalleryCategories()
-      .then((data) => {
-        if (isMounted) {
-          setGalleryData(data);
-        }
-      })
-      .catch(() => {
-        if (isMounted) {
-          setGalleryData(null);
-        }
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
   const slides = useMemo(
     () => getHomeCarouselSlides(galleryData),
     [galleryData],
@@ -74,7 +60,7 @@ const HomeHeroCarousel = () => {
 
   // A print opens big and grows out of its frame; the strip holds still until it is back.
   const lightboxImages = useMemo(
-    () => slides.map((src) => ({ original: src, thumbnail: src, filename: src, originalAlt: "" })),
+    () => slides.map(({ original }) => ({ original, thumbnail: original, filename: original, originalAlt: "" })),
     [slides],
   );
   const lightbox = useGalleryLightbox(lightboxImages, "hem");
@@ -275,10 +261,13 @@ const HomeHeroCarousel = () => {
         onClick={openPrint}
       >
         <div className="hero-carousel-inner">
-          {slides.map((src, index) => (
+          {slides.map(({ card, thumbnail }, index) => (
             <div className="hero-carousel-item" key={index} data-slide={index}>
+              {/* Tile image widths from Hero.css (210 and 156 px minus the print edge). */}
               <img
-                src={src}
+                src={card}
+                srcSet={`${thumbnail} 400w, ${card} 800w`}
+                sizes="(max-width: 768px) 142px, 190px"
                 alt=""
                 draggable={false}
                 loading={index < 3 ? "eager" : "lazy"}

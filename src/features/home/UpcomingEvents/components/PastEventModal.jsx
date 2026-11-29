@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import PastEventDetail from "./PastEventDetail.jsx";
@@ -33,10 +32,5 @@ function PastEventModal({ event, onClose }) {
     document.body,
   );
 }
-
-PastEventModal.propTypes = {
-  event: PropTypes.object.isRequired,
-  onClose: PropTypes.func.isRequired,
-};
 
 export default PastEventModal;

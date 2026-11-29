@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import './StickyImageSection.css';
 
 function HomeStickyImageStory({
@@ -18,10 +17,5 @@ function HomeStickyImageStory({
     </section>
   );
 }
-
-HomeStickyImageStory.propTypes = {
-  image: PropTypes.string.isRequired,
-  imageAlt: PropTypes.string,
-};
 
 export default HomeStickyImageStory;

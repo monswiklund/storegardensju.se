@@ -1,7 +1,9 @@
-import { useState, useContext } from "react";
+import { useState, useContext, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Lock } from "lucide-react";
 import { CartContext } from "../../components/layout/CartContext/CartContext.jsx";
+import { ProductContext } from "../../components/layout/ProductContext/ProductContext.jsx";
+import { useToast } from "../../contexts/ToastContext";
 import { PageSection } from "../../components";
 import { formatPrice } from "../../data/products";
 import { getApiBaseUrl } from "../../config/apiBaseUrl";
@@ -11,10 +13,25 @@ import "./CheckoutPage.css";
 
 export default function CheckoutPage() {
   const API_URL = getApiBaseUrl();
-  const { cart, getTotal } = useContext(CartContext);
+  const { cart, getTotal, syncWithProducts } = useContext(CartContext);
+  const { products, loading: productsLoading, error: productsError, load } = useContext(ProductContext);
+  const { info } = useToast();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const siteCopy = useSiteCopy();
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  // Prices and stock may have changed since the items were added; checkout charges the live ones.
+  // Without a product list (still loading, or failed) the cart is left as it is.
+  useEffect(() => {
+    if (productsLoading || productsError || products.length === 0) return;
+    if (syncWithProducts(products).length > 0) {
+      info(siteCopy("cart.items-removed", "Några varor är inte längre tillgängliga och togs bort ur varukorgen"), 6000);
+    }
+  }, [products, productsLoading, productsError, syncWithProducts, info, siteCopy]);
 
   // Om varukorgen är tom, redirecta till butiken
   if (!cart || cart.length === 0) {

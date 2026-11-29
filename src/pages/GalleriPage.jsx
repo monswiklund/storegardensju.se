@@ -51,7 +51,10 @@ function GalleriPage() {
         <ErrorBoundary>
           <Suspense
             fallback={
-              <LoadingSpinner size="large" />
+              // Same height as the grid placeholder, so the sections below do not jump when it mounts.
+              <div className="storegarden-gallery is-loading">
+                <LoadingSpinner size="large" />
+              </div>
             }
           >
             <GalleryShowcase />

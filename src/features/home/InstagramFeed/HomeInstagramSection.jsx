@@ -9,7 +9,7 @@ import SectionHeader from "../../../components/ui/SectionHeader/SectionHeader.js
 const MAX_POSTS = 6;
 
 const toImageSrc = (item) =>
-  `${getApiBaseUrl()}/api/instagram/image/${item.id}`;
+  `${getApiBaseUrl()}/api/instagram/image/${item.id}?w=400`;
 
 const toFallbackImageSrc = (item) =>
   item.media_type === "VIDEO" ? item.thumbnail_url : item.media_url;
@@ -60,7 +60,7 @@ function HomeInstagramSection() {
         />
 
         <ul className="instagram-strip">
-          {items.map((item, index) => (
+          {items.map((item) => (
             <li key={item.id}>
               <a
                 className="instagram-strip-item"
@@ -70,8 +70,10 @@ function HomeInstagramSection() {
               >
                 <img
                   src={toImageSrc(item)}
+                  width="400"
+                  height="400"
                   alt={item.caption ? item.caption.slice(0, 140) : copy("instagram.title")}
-                  loading={index < 3 ? "eager" : "lazy"}
+                  loading="lazy"
                   decoding="async"
                   onError={(event) => handleImageError(event, item)}
                 />

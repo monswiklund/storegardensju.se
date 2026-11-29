@@ -78,6 +78,8 @@ function WeddingPage() {
   const copy = usePageCopy("wedding");
   const siteCopy = useSiteCopy();
   const media = usePageMedia("wedding");
+  const heroCard = media("hero.background", "/images/event/hero/hero-2.webp", "card");
+  const heroFull = media("hero.background", "/images/event/hero/hero-2.webp", "hero");
   const list = usePageLists("wedding");
   const weddingSpaces = list("spaces", []).map((space, index) => ({
     ...space,
@@ -113,7 +115,8 @@ function WeddingPage() {
           data-cms-hero-visual
           className="event-hero event-hero--wedding"
           style={{
-            backgroundImage: media("hero.background", "/images/event/hero/hero-2.webp", "hero") ? `url(${media("hero.background", "/images/event/hero/hero-2.webp", "hero")})` : "none",
+            "--hero-bg-card": heroCard ? `url(${heroCard})` : "none",
+            "--hero-bg-full": heroFull ? `url(${heroFull})` : "none",
           }}
           aria-labelledby="wedding-heading"
         >

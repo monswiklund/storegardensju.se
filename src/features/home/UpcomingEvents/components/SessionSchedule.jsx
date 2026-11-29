@@ -1,5 +1,4 @@
 import { useState } from "react";
-import PropTypes from "prop-types";
 import { ChevronDown } from "lucide-react";
 import { weekGrid } from "../../../../data/eventSeries.js";
 import { useSiteCopy } from "../../../../hooks/usePageCopy.js";
@@ -85,19 +84,5 @@ function SessionSchedule({ sessions }) {
     </div>
   );
 }
-
-SessionSchedule.propTypes = {
-  sessions: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.string.isRequired,
-      startAt: PropTypes.string.isRequired,
-      date: PropTypes.string,
-      day: PropTypes.string,
-      time: PropTypes.string,
-      isPast: PropTypes.bool,
-      cancelled: PropTypes.bool,
-    }),
-  ).isRequired,
-};
 
 export default SessionSchedule;

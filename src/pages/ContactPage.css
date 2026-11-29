@@ -346,3 +346,8 @@
     transform: none;
   }
 }
+
+/* The picture wrapper must not take part in layout: the img keeps its absolute box. */
+.contact-page__hero picture {
+  display: contents;
+}

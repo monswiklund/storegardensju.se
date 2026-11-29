@@ -1,10 +1,10 @@
-import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import { useState, useMemo, useCallback, useRef } from "react";
 import "./Gallery.css";
 import CategoryToggle from "../CategoryToggle/CategoryToggle";
 import GalleryGrid from "./components/GalleryGrid";
 import GalleryLightbox from "./components/GalleryLightbox";
 import useGalleryLightbox from "./hooks/useGalleryLightbox";
-import { fetchGalleryCategories } from "../../../services/galleryService";
+import useGalleryCategories from "../../../hooks/useGalleryCategories.js";
 import { normalizeGalleryData } from "../normalizeGalleryData";
 import { smoothScrollTo } from "../../../utils/scrollUtils";
 import { lightboxTile } from "../../../utils/tileFlight.js";
@@ -16,28 +16,10 @@ const STUCK_TOGGLE_TOP = 68;
 function GalleryShowcase() {
   // The visitor's choice; until then the gallery opens on "Utvalda".
   const [chosenCategory, setChosenCategory] = useState(null);
-  // undefined while the CMS answers; null when it failed and the bundled photos stand in.
-  // Showing the bundled set first would load photos the CMS answer then swaps out.
-  const [galleryData, setGalleryData] = useState(undefined);
+  // undefined while the CMS answers and there is no build export; null when it failed and the
+  // bundled photos stand in. Showing the bundled set first would load photos the CMS answer then swaps out.
+  const galleryData = useGalleryCategories();
   const galleryRef = useRef(null);
-
-  useEffect(() => {
-    let isMounted = true;
-    fetchGalleryCategories()
-      .then((data) => {
-        if (isMounted) {
-          setGalleryData(data);
-        }
-      })
-      .catch(() => {
-        if (isMounted) {
-          setGalleryData(null);
-        }
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
   const normalizedGallery = useMemo(
     () => normalizeGalleryData(galleryData),
@@ -63,7 +45,7 @@ function GalleryShowcase() {
 
     return activeCategoryData.images.map((imageData) => ({
       original: imageData.path,
-      galleryPath: imageData.path,
+      galleryPath: imageData.mediumPath || imageData.path,
       thumbnail: imageData.thumbnailPath || imageData.path,
       width: imageData.width,
       height: imageData.height,

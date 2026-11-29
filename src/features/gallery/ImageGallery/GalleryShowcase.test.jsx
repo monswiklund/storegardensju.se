@@ -6,6 +6,7 @@ const photo = (id, category) => ({ id, url: `/${id}.webp`, displayName: id, cate
 
 vi.mock("../../../services/galleryService", () => ({
   // Resolves after the first render, as the CMS answer does on the live site.
+  getGalleryCategoriesSync: () => undefined,
   fetchGalleryCategories: () =>
     Promise.resolve({
       categories: [

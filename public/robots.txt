@@ -7,7 +7,6 @@ Allow: /
 
 # Blockera onödiga tekniska filer
 Disallow: /build.json
-Disallow: /stats.html
 Disallow: /*.js.map$
 
 # Blockera sidor utan sökvärde

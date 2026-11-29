@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { ArrowRight, PackageCheck, PackageOpen, Store } from "lucide-react";
 
 const QUEUE_ITEMS = [
@@ -51,12 +50,3 @@ export default function AdminOverviewQueue({ counts, onOpen }) {
   );
 }
 
-AdminOverviewQueue.propTypes = {
-  counts: PropTypes.shape({
-    all: PropTypes.number,
-    new: PropTypes.number,
-    ship: PropTypes.number,
-    pickup_ready: PropTypes.number,
-  }).isRequired,
-  onOpen: PropTypes.func.isRequired,
-};

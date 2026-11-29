@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import "./PageSection.css";
 
 /**
@@ -32,15 +31,5 @@ function PageSection({
     </section>
   );
 }
-
-PageSection.propTypes = {
-  children: PropTypes.node,
-  background: PropTypes.string,
-  spacing: PropTypes.string,
-  /** Direct aria-label for sections without visible headings */
-  ariaLabel: PropTypes.string,
-  /** ID of the heading element that labels this section */
-  ariaLabelledBy: PropTypes.string,
-};
 
 export default PageSection;

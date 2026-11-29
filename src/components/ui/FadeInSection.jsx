@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import useIntersectionObserver from "../../hooks/useIntersectionObserver";
 import "./FadeInSection.css";
 
@@ -25,12 +24,6 @@ const FadeInSection = ({
       {children}
     </div>
   );
-};
-
-FadeInSection.propTypes = {
-  children: PropTypes.node.isRequired,
-  threshold: PropTypes.number,
-  rootMargin: PropTypes.string,
 };
 
 export default FadeInSection;

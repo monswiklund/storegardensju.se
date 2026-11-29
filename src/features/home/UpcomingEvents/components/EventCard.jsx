@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { Clock, MapPin, ArrowUpRight, CalendarDays, Images } from "lucide-react";
@@ -133,38 +132,5 @@ function EventCard({ event }) {
     </article>
   );
 }
-
-EventCard.propTypes = {
-  event: PropTypes.shape({
-    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    title: PropTypes.string.isRequired,
-    description: PropTypes.string,
-    spots: PropTypes.string,
-    date: PropTypes.string,
-    time: PropTypes.string,
-    range: PropTypes.string,
-    location: PropTypes.string,
-    link: PropTypes.string,
-    linkLabel: PropTypes.string,
-    links: PropTypes.arrayOf(
-      PropTypes.shape({
-        href: PropTypes.string.isRequired,
-        label: PropTypes.string,
-      })
-    ),
-    image: PropTypes.shape({
-      src: PropTypes.string,
-      alt: PropTypes.string,
-    }),
-    images: PropTypes.arrayOf(
-      PropTypes.shape({
-        src: PropTypes.string,
-        alt: PropTypes.string,
-      })
-    ),
-    sessions: PropTypes.array,
-    status: PropTypes.oneOf(["open", "few_left", "fully_booked", "cancelled"]),
-  }).isRequired,
-};
 
 export default EventCard;
