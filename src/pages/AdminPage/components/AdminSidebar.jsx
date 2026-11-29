@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -173,14 +172,5 @@ function AdminSidebar({
     </>
   );
 }
-
-AdminSidebar.propTypes = {
-  adminView: PropTypes.string.isRequired,
-  onViewChange: PropTypes.func.isRequired,
-  isOpen: PropTypes.bool,
-  onClose: PropTypes.func,
-  isExpanded: PropTypes.bool,
-  onExpandedChange: PropTypes.func,
-};
 
 export default AdminSidebar;

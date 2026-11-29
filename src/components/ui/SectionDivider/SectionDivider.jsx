@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import "./SectionDivider.css";
 
 /**
@@ -57,11 +56,5 @@ function SectionDivider({
     </div>
   );
 }
-
-SectionDivider.propTypes = {
-  above: PropTypes.oneOf(["white", "alt", "green"]),
-  below: PropTypes.oneOf(["white", "alt", "green"]),
-  variant: PropTypes.oneOf(["wave", "valley", "hill", "curve-down", "curve-up", "flat"]),
-};
 
 export default SectionDivider;

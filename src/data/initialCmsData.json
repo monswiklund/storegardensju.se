@@ -1223,6 +1223,7 @@
       "cart.empty-subtext": "Se våra unika produkter i gårdsbutiken.",
       "cart.continue-shopping": "Fortsätt handla",
       "cart.checkout": "Gå till kassan",
+      "cart.items-removed": "Några varor är inte längre tillgängliga och togs bort ur varukorgen",
       "cart.total": "Totalt:",
       "cart.subtotal": "Delsumma:",
       "cart.shipping-note": "Frakt och eventuella tillägg beräknas i kassan.",

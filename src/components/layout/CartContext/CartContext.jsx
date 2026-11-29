@@ -9,15 +9,28 @@ import {
 
 export const CartContext = createContext();
 
+const isValidItem = (item) =>
+  item !== null &&
+  typeof item === "object" &&
+  typeof item.id === "string" &&
+  typeof item.priceId === "string" &&
+  typeof item.price === "number" &&
+  Array.isArray(item.images) &&
+  Number.isInteger(item.quantity) &&
+  item.quantity > 0;
+
+// The stored cart is untrusted: anything but a list of well-formed items is dropped.
+function readStoredCart() {
+  try {
+    const stored = JSON.parse(localStorage.getItem("cart"));
+    return Array.isArray(stored) ? stored.filter(isValidItem) : [];
+  } catch {
+    return [];
+  }
+}
+
 export function CartProvider({ children }) {
-  const [cart, setCart] = useState(() => {
-    try {
-      const raw = localStorage.getItem("cart");
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [cart, setCart] = useState(readStoredCart);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
 
@@ -75,6 +88,30 @@ export function CartProvider({ children }) {
     []
   );
 
+  /**
+   * Brings the cart in line with the live product list: price, priceId, stock, name and images
+   * come from the product, and an item whose product is gone or sold out is removed.
+   * Returns the names of the removed items.
+   */
+  const syncWithProducts = useCallback(
+    (products) => {
+      const removed = [];
+      const next = [];
+      for (const item of cart) {
+        const live = products.find((p) => p.id === item.id);
+        if (!live || !live.active) {
+          removed.push(item.name);
+          continue;
+        }
+        const { price, priceId, stock, name, images } = live;
+        next.push({ ...item, price, priceId, stock, name, images, quantity: Math.min(item.quantity, stock || 1) });
+      }
+      if (JSON.stringify(next) !== JSON.stringify(cart)) setCart(next);
+      return removed;
+    },
+    [cart]
+  );
+
   const clearCart = useCallback(() => {
     setCart([]);
     // Rensa även localStorage direkt för säkerhets skull
@@ -106,6 +143,7 @@ export function CartProvider({ children }) {
         addItem,
         removeItem,
         updateQuantity,
+        syncWithProducts,
         clearCart,
         getTotal,
         getItemCount,

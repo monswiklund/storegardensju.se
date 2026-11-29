@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 
 function HomeHeroLogo({ imageSrc, alt, ref = undefined }) {
   return (
@@ -7,11 +6,5 @@ function HomeHeroLogo({ imageSrc, alt, ref = undefined }) {
     </div>
   );
 }
-
-HomeHeroLogo.propTypes = {
-  imageSrc: PropTypes.string.isRequired,
-  alt: PropTypes.string.isRequired,
-  ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
-};
 
 export default HomeHeroLogo;

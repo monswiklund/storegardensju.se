@@ -15,17 +15,20 @@ import {
   projectArtwork,
   projectCeramic,
   projectCoursePass,
+  projectGalleryMedia,
   projectEvent,
   projectPage,
   projectShopProduct,
 } from "../src/data/cmsProjection.js";
 
 export const TARGET = "src/data/cmsContent.generated.js";
-const COLLECTIONS = ["pages", "events", "course-passes", "shop-products", "artworks", "ceramics"];
+const COLLECTIONS = ["pages", "events", "course-passes", "shop-products", "artworks", "ceramics", "media"];
+// The gallery is the uploads the editors show there, as galleryService asks for them live.
+const WHERE = { media: { "where[showInGallery][equals]": "true" } };
 const ATTEMPTS = 3;
 
 async function newestState(cmsUrl, collection, fetchImpl) {
-  const query = new URLSearchParams({ limit: "1", depth: "0", sort: "-updatedAt" });
+  const query = new URLSearchParams({ limit: "1", depth: "0", sort: "-updatedAt", ...WHERE[collection] });
   const response = await fetchImpl(`${cmsUrl}/api/${collection}?${query}`, { headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`/api/${collection} svarade ${response.status}`);
   const data = await response.json();
@@ -33,10 +36,10 @@ async function newestState(cmsUrl, collection, fetchImpl) {
 }
 
 async function readOnce(cmsUrl, fetchImpl) {
-  const [pages, events, coursePasses, shopProducts, artworks, ceramics] = await Promise.all(
-    COLLECTIONS.map((collection) => fetchAllPublished(cmsUrl, collection, { fetchImpl })),
+  const [pages, events, coursePasses, shopProducts, artworks, ceramics, media] = await Promise.all(
+    COLLECTIONS.map((collection) => fetchAllPublished(cmsUrl, collection, { fetchImpl, depth: collection === "media" ? 0 : 1, where: WHERE[collection] })),
   );
-  return { pages, events, "course-passes": coursePasses, "shop-products": shopProducts, artworks, ceramics };
+  return { pages, events, "course-passes": coursePasses, "shop-products": shopProducts, artworks, ceramics, media };
 }
 
 /**
@@ -71,15 +74,17 @@ export async function exportCmsContent(cmsUrl, { fetchImpl = fetch, now = () => 
     if (new Set(slugs).size !== slugs.length) throw new Error("två publicerade produkter har samma webbadress");
     const artworks = inDragOrder(raw.artworks.map((doc) => projectArtwork(doc, cmsUrl)));
     const ceramics = inDragOrder(raw.ceramics.map((doc) => projectCeramic(doc, cmsUrl)));
+    const gallery = raw.media.map((doc) => projectGalleryMedia(doc, cmsUrl));
     return {
       exportedAt: now().toISOString(),
-      revision: latestUpdate([...Object.values(pages), ...events, ...coursePasses, ...shopProducts, ...artworks, ...ceramics]),
+      revision: latestUpdate([...Object.values(pages), ...events, ...coursePasses, ...shopProducts, ...artworks, ...ceramics, ...gallery]),
       pages,
       events,
       coursePasses,
       shopProducts,
       artworks,
       ceramics,
+      gallery,
     };
   }
   throw new Error(`innehållet ändrades under ${ATTEMPTS} exportförsök i rad`);
@@ -105,7 +110,7 @@ if (runAsScript) {
       console.log(
         `CMS-export: ${Object.keys(snapshot.pages).length} sidor, ${snapshot.events.length} evenemang, ` +
         `${snapshot.coursePasses.length} kurstillfällen, ${snapshot.shopProducts.length} produkter, ` +
-        `${snapshot.artworks.length} konstverk, ${snapshot.ceramics.length} keramik, revision ${snapshot.revision}.`,
+        `${snapshot.artworks.length} konstverk, ${snapshot.ceramics.length} keramik, ${snapshot.gallery.length} galleribilder, revision ${snapshot.revision}.`,
       );
     } catch (error) {
       console.error(`CMS-export misslyckades: ${error.message}`);

@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import cmsMockData from "./cmsMockData.json";
-import { fetchPageContent } from "../services/cmsService";
+import { cmsFixtureReady, fetchPageContent } from "../services/cmsService";
 
 const createStorageMock = () => {
   let store = {};
@@ -65,6 +65,9 @@ if (typeof globalThis.fetch === "undefined" || !globalThis.fetch._isMock) {
   mockFetch._isMock = true;
   globalThis.fetch = mockFetch;
 }
+
+// Tests read page text synchronously, so wait for the lazily loaded fixture.
+await cmsFixtureReady;
 
 // Preload mock pages into cache
 for (const slug of Object.keys(cmsMockData)) {

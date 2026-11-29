@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { Link, useLocation } from "react-router-dom";
 import { canonicalPath, normalizePath } from "../../../config/routes.js";
 import usePageCopy from "../../../hooks/usePageCopy.js";
@@ -55,12 +54,5 @@ function Breadcrumbs({ current, tone = "dark", className = "" }) {
     </nav>
   );
 }
-
-Breadcrumbs.propTypes = {
-  current: PropTypes.string,
-  // "light" over a photo, "dark" on the page's own background.
-  tone: PropTypes.oneOf(["dark", "light"]),
-  className: PropTypes.string,
-};
 
 export default Breadcrumbs;

@@ -1,15 +1,20 @@
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../../contexts/ToastContext", () => ({ useToast: () => ({ info: vi.fn() }) }));
 import CheckoutPage from "./CheckoutPage.jsx";
+import { ProductContext } from "../../components/layout/ProductContext/ProductContext.jsx";
 import { CartContext } from "../../components/layout/CartContext/CartContext.jsx";
 
 const renderWithSubtotal = (subtotal) => {
   const cart = [{ id: "vas", name: "Vas", price: subtotal, quantity: 1, images: [] }];
   const { container } = render(
     <MemoryRouter>
-      <CartContext.Provider value={{ cart, getTotal: () => subtotal }}>
-        <CheckoutPage />
+      <CartContext.Provider value={{ cart, getTotal: () => subtotal, syncWithProducts: () => [] }}>
+        <ProductContext.Provider value={{ products: [], loading: true, error: null, load: () => {} }}>
+          <CheckoutPage />
+        </ProductContext.Provider>
       </CartContext.Provider>
     </MemoryRouter>
   );

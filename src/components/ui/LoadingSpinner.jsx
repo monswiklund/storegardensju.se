@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { useSiteCopy } from '../../hooks/usePageCopy';
 import './LoadingSpinner.css';
 
@@ -19,10 +18,5 @@ function LoadingSpinner({ size = "medium", text }) {
     </div>
   );
 }
-
-LoadingSpinner.propTypes = {
-  size: PropTypes.oneOf(['small', 'medium', 'large']),
-  text: PropTypes.string,
-};
 
 export default LoadingSpinner;

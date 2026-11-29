@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import PropTypes from "prop-types";
 import {
   AlertCircle,
   ChevronDown,
@@ -34,11 +33,6 @@ export function AdminToolbar({ children, className = "" }) {
   return <div className={`admin-ui-toolbar ${className}`.trim()}>{children}</div>;
 }
 
-AdminToolbar.propTypes = {
-  children: PropTypes.node.isRequired,
-  className: PropTypes.string,
-};
-
 export function AdminActionRail({ selectionLabel, children }) {
   if (!selectionLabel) return null;
   return (
@@ -48,11 +42,6 @@ export function AdminActionRail({ selectionLabel, children }) {
     </div>
   );
 }
-
-AdminActionRail.propTypes = {
-  selectionLabel: PropTypes.string,
-  children: PropTypes.node.isRequired,
-};
 
 export function AdminState({ type = "empty", title, message, action }) {
   const Icon =
@@ -72,13 +61,6 @@ export function AdminState({ type = "empty", title, message, action }) {
     </div>
   );
 }
-
-AdminState.propTypes = {
-  type: PropTypes.oneOf(["empty", "loading", "error"]),
-  title: PropTypes.string.isRequired,
-  message: PropTypes.string,
-  action: PropTypes.node,
-};
 
 export function AdminDrawer({
   open,
@@ -301,23 +283,6 @@ export function AdminDrawer({
   );
 }
 
-AdminDrawer.propTypes = {
-  open: PropTypes.bool,
-  title: PropTypes.string.isRequired,
-  description: PropTypes.string,
-  onClose: PropTypes.func.isRequired,
-  children: PropTypes.node,
-  footer: PropTypes.node,
-  size: PropTypes.oneOf(["standard", "wide"]),
-  preview: PropTypes.node,
-  previewLabel: PropTypes.string,
-  previewOnly: PropTypes.bool,
-  icon: PropTypes.node,
-  headerActions: PropTypes.node,
-  isDirty: PropTypes.bool,
-  dirtyMessage: PropTypes.string,
-};
-
 /**
  * Collapsible form block for drawers. Children stay mounted while collapsed so
  * field state (including file inputs) survives, and `summary` keeps the value
@@ -380,12 +345,3 @@ export function AdminDrawerSection({
   );
 }
 
-AdminDrawerSection.propTypes = {
-  title: PropTypes.string.isRequired,
-  summary: PropTypes.node,
-  children: PropTypes.node.isRequired,
-  defaultOpen: PropTypes.bool,
-  open: PropTypes.bool,
-  onOpenChange: PropTypes.func,
-  tone: PropTypes.oneOf(["default", "error"]),
-};

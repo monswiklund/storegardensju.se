@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
 import { canonicalPath } from "../../../../config/routes.js";
 
@@ -38,16 +37,5 @@ function ActionButtons({ actions = null }) {
     </div>
   );
 }
-
-ActionButtons.propTypes = {
-  actions: PropTypes.arrayOf(
-    PropTypes.shape({
-      label: PropTypes.string.isRequired,
-      href: PropTypes.string.isRequired,
-      primary: PropTypes.bool,
-      external: PropTypes.bool,
-    }),
-  ),
-};
 
 export default ActionButtons;

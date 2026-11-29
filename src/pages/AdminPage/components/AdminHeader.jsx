@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import PropTypes from "prop-types";
 import { ExternalLink, Menu, UserRound } from "lucide-react";
 
 const ADMIN_VIEW_COPY = {
@@ -76,12 +75,5 @@ function AdminHeader({
     </header>
   );
 }
-
-AdminHeader.propTypes = {
-  isPreview: PropTypes.bool,
-  onSwitchAccount: PropTypes.func.isRequired,
-  adminView: PropTypes.string.isRequired,
-  onToggleSidebar: PropTypes.func.isRequired,
-};
 
 export default AdminHeader;

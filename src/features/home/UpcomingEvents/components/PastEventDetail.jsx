@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -264,47 +263,5 @@ function PastEventDetail({
     </div>
   );
 }
-
-const imageShape = PropTypes.shape({
-  src: PropTypes.string,
-  alt: PropTypes.string,
-});
-
-const linkShape = PropTypes.shape({
-  href: PropTypes.string,
-  label: PropTypes.string,
-});
-
-PastEventDetail.propTypes = {
-  event: PropTypes.shape({
-    slug: PropTypes.string,
-    title: PropTypes.string,
-    spots: PropTypes.string,
-    date: PropTypes.string,
-    time: PropTypes.string,
-    description: PropTypes.string,
-    location: PropTypes.string,
-    artists: PropTypes.string,
-    link: PropTypes.string,
-    linkLabel: PropTypes.string,
-    links: PropTypes.arrayOf(linkShape),
-    image: imageShape,
-    images: PropTypes.arrayOf(imageShape),
-    moments: PropTypes.arrayOf(
-      PropTypes.shape({
-        time: PropTypes.string.isRequired,
-        title: PropTypes.string.isRequired,
-        description: PropTypes.string,
-        tone: PropTypes.oneOf(["yoga", "creative"]),
-      })
-    ),
-  }).isRequired,
-  variant: PropTypes.oneOf([
-    PAST_EVENT_VARIANT_MODAL,
-    PAST_EVENT_VARIANT_PREVIEW,
-  ]),
-  onClose: PropTypes.func,
-  titleId: PropTypes.string,
-};
 
 export default PastEventDetail;

@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
 import { canonicalPath, routeLabel } from "../../../config/routes.js";
 
@@ -66,23 +65,5 @@ function NavLinks({ items, currentPath, onNavigate, copy }) {
     </ul>
   );
 }
-
-NavLinks.propTypes = {
-  items: PropTypes.arrayOf(
-    PropTypes.shape({
-      label: PropTypes.string.isRequired,
-      path: PropTypes.string.isRequired,
-      children: PropTypes.arrayOf(
-        PropTypes.shape({
-          label: PropTypes.string.isRequired,
-          path: PropTypes.string.isRequired,
-          hidden: PropTypes.bool,
-        }),
-      ),
-    }),
-  ).isRequired,
-  currentPath: PropTypes.string.isRequired,
-  onNavigate: PropTypes.func.isRequired,
-};
 
 export default NavLinks;

@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { seoMeta, canonicalUrl, activeJsonLd, productSeoMeta, annCeramicsSeoMeta, eventSeoMeta } from "../src/config/seoMeta.js";
 import { escapeAttr, escapeHtml, escapeXml, jsonForScript, socialImageUrl } from "../src/config/prerenderEscape.js";
+import { cdnAsset } from "../src/config/cdnAssets.js";
 import CMS_CONTENT from "../src/data/cmsContent.generated.js";
 
 const html = readFileSync("dist/index.html", "utf8");
@@ -322,6 +323,13 @@ if (homeMeta.image) {
   homeHtml = replaceMeta(homeHtml, 'property="og:image"', homeMeta.image);
   homeHtml = replaceMeta(homeHtml, 'name="twitter:image"', homeMeta.image);
 }
+// The brand logo is the home page's LCP element: fetch it before the bundle has run. The original,
+// not the 4:3 card crop, because the mark is 1112x399 and the crop would cut it.
+const logoUrl = CMS_CONTENT?.pages?.site?.images?.["brand.logo"]?.url || cdnAsset("/images/logoTransp_cropped.png");
+homeHtml = homeHtml.replace(
+  "</head>",
+  () => `    <link rel="preload" as="image" fetchpriority="high" href="${escapeAttr(logoUrl)}" />\n  </head>`
+);
 writeFileSync("dist/index.html", injectShell(homeHtml, homeMeta));
 console.log("injected crawlable shell into dist/index.html");
 

@@ -10,7 +10,7 @@ const NOW = () => new Date("2026-07-20T00:00:00.000Z");
 
 describe("exportCmsContent", () => {
   it("exports every published page, event and course pass with a content revision", async () => {
-    const fetchImpl = fakePayloadFetch({ pages: allPages(), events: RAW_EVENTS, "course-passes": RAW_COURSE_PASSES, "shop-products": [], artworks: [], ceramics: [] });
+    const fetchImpl = fakePayloadFetch({ pages: allPages(), events: RAW_EVENTS, "course-passes": RAW_COURSE_PASSES, "shop-products": [], artworks: [], ceramics: [], media: [] });
 
     const snapshot = await exportCmsContent(CMS_URL, { fetchImpl, now: NOW });
 
@@ -23,7 +23,7 @@ describe("exportCmsContent", () => {
 
   it("exports each published product for its own page, and refuses one without a web address", async () => {
     const product = { id: 1, slug: "kopp-havsbla", title: "Kopp", price: 280, status: "in_stock", images: [], updatedAt: "2026-07-03T10:00:00.000Z" };
-    const collections = { pages: allPages(), events: [], "course-passes": [], "shop-products": [product], artworks: [], ceramics: [] };
+    const collections = { pages: allPages(), events: [], "course-passes": [], "shop-products": [product], artworks: [], ceramics: [], media: [] };
 
     const snapshot = await exportCmsContent(CMS_URL, { fetchImpl: fakePayloadFetch(collections) });
     expect(snapshot.shopProducts).toEqual([expect.objectContaining({ slug: "kopp-havsbla", title: "Kopp", price: 280 })]);
@@ -38,7 +38,7 @@ describe("exportCmsContent", () => {
     const artwork = (id, _order, extra = {}) => ({ id, _order, title: `Verk ${id}`, image: image(id), placement: "wall", size: "large", updatedAt: "2026-07-01T10:00:00.000Z", ...extra });
     // Drag order keys compare as plain strings: "a0" < "aV" < "a~", which localeCompare does not keep.
     const artworks = [artwork(1, "a~"), artwork(2, "a0"), artwork(3, "aV", { size: "narrow", updatedAt: "2026-07-05T10:00:00.000Z" }), artwork(4, "a1", { image: null })];
-    const collections = { pages: allPages(), events: [], "course-passes": [], "shop-products": [], artworks, ceramics: [] };
+    const collections = { pages: allPages(), events: [], "course-passes": [], "shop-products": [], artworks, ceramics: [], media: [] };
 
     const snapshot = await exportCmsContent(CMS_URL, { fetchImpl: fakePayloadFetch(collections) });
 
@@ -53,7 +53,7 @@ describe("exportCmsContent", () => {
       sizes: { medium: { url: `/api/ceramics/file/${id}-900.webp`, width: 900, height: 1200 } }, type: "skal", glaze: "Stengods", updatedAt: "2026-07-01T10:00:00.000Z", ...extra,
     });
     const ceramics = [piece(1, "a1"), piece(2, "a0", { type: "tekanna", title: "Kanna" }), piece(3, "a2", { url: null, filename: null, sizes: {} })];
-    const collections = { pages: allPages(), events: [], "course-passes": [], "shop-products": [], artworks: [], ceramics };
+    const collections = { pages: allPages(), events: [], "course-passes": [], "shop-products": [], artworks: [], ceramics, media: [] };
 
     const snapshot = await exportCmsContent(CMS_URL, { fetchImpl: fakePayloadFetch(collections) });
 
@@ -62,11 +62,33 @@ describe("exportCmsContent", () => {
     expect(snapshot.ceramics[1]).toMatchObject({ type: "skal", glaze: "Stengods", image: { url: `${CMS_URL}/api/ceramics/file/1.webp`, focalX: 50, focalY: 35, sizes: { medium: { width: 900 } } } });
   });
 
+  it("exports the gallery photos with their size URLs and ordering, and nothing else", async () => {
+    const photo = (id, extra = {}) => ({
+      id, legacyId: `p${id}`, filename: `${id}.webp`, displayName: `Bild ${id}`, alt: "Alt", category: "overvaning", url: `/api/media/file/${id}.webp`,
+      width: 1600, height: 1000, order: 2, allOrder: 3, featured: true, galleryFeatured: false, updatedAt: "2026-07-09T10:00:00.000Z", internalNote: "hemlig",
+      sizes: { thumbnail: { url: `/api/media/file/${id}-400.webp`, width: 400 }, card: { url: `/api/media/file/${id}-800.webp` }, hero: { url: `/api/media/file/${id}-1920.webp` } }, ...extra,
+    });
+    const collections = { pages: allPages(), events: [], "course-passes": [], "shop-products": [], artworks: [], ceramics: [], media: [photo(1), photo(2, { sizes: {}, order: null })] };
+    const requests = [];
+
+    const snapshot = await exportCmsContent(CMS_URL, { fetchImpl: fakePayloadFetch(collections, { onRequest: (collection, url) => requests.push([collection, url.search]) }) });
+
+    expect(requests.filter(([collection]) => collection === "media").every(([, search]) => search.includes("where%5BshowInGallery%5D%5Bequals%5D=true"))).toBe(true);
+    expect(snapshot.gallery[0]).toMatchObject({
+      id: 1, legacyId: "p1", category: "overvaning", url: `${CMS_URL}/api/media/file/1.webp`, width: 1600, order: 2, allOrder: 3, featured: true,
+      sizes: { thumbnail: { url: `${CMS_URL}/api/media/file/1-400.webp` }, card: { url: `${CMS_URL}/api/media/file/1-800.webp` } },
+    });
+    expect(snapshot.gallery[0].sizes.hero).toBeUndefined();
+    expect(snapshot.gallery[1]).toMatchObject({ sizes: {}, order: null });
+    expect(JSON.stringify(snapshot.gallery)).not.toContain("hemlig");
+    expect(snapshot.revision).toBe("2026-07-09T10:00:00.000Z");
+  });
+
   it("exports an event's page address and each photo's caption", async () => {
     const media = { id: 5, url: "/api/media/file/a.jpg", filename: "a.jpg", alt: "Målning", caption: "Dansaren – Lina Wiklund", width: 1500, height: 2000 };
     const events = [{ ...RAW_EVENTS[0], slug: "yoga-pa-loftet", media: [media] }, RAW_EVENTS[1]];
     const snapshot = await exportCmsContent(CMS_URL, {
-      fetchImpl: fakePayloadFetch({ pages: allPages(), events, "course-passes": [], "shop-products": [], artworks: [], ceramics: [] }),
+      fetchImpl: fakePayloadFetch({ pages: allPages(), events, "course-passes": [], "shop-products": [], artworks: [], ceramics: [], media: [] }),
     });
 
     expect(snapshot.events[0].slug).toBe("yoga-pa-loftet");
@@ -75,19 +97,19 @@ describe("exportCmsContent", () => {
   });
 
   it("refuses a build when a page the site renders is not published", async () => {
-    const fetchImpl = fakePayloadFetch({ pages: allPages().filter((doc) => doc.slug !== "site"), events: [], "course-passes": [], "shop-products": [], artworks: [], ceramics: [] });
+    const fetchImpl = fakePayloadFetch({ pages: allPages().filter((doc) => doc.slug !== "site"), events: [], "course-passes": [], "shop-products": [], artworks: [], ceramics: [], media: [] });
 
     await expect(exportCmsContent(CMS_URL, { fetchImpl })).rejects.toThrow(/site/);
   });
 
   it("refuses two published pages with one slug", async () => {
-    const fetchImpl = fakePayloadFetch({ pages: [...allPages(), { ...page("home"), id: "dup" }], events: [], "course-passes": [], "shop-products": [], artworks: [], ceramics: [] });
+    const fetchImpl = fakePayloadFetch({ pages: [...allPages(), { ...page("home"), id: "dup" }], events: [], "course-passes": [], "shop-products": [], artworks: [], ceramics: [], media: [] });
 
     await expect(exportCmsContent(CMS_URL, { fetchImpl })).rejects.toThrow(/home/);
   });
 
   it("7: reads again when content changes during the export, and gives up after three changes", async () => {
-    const collections = { pages: allPages(), events: [...RAW_EVENTS], "course-passes": [], "shop-products": [], artworks: [], ceramics: [] };
+    const collections = { pages: allPages(), events: [...RAW_EVENTS], "course-passes": [], "shop-products": [], artworks: [], ceramics: [], media: [] };
     const serve = fakePayloadFetch(collections);
     let consistencyChecks = 0;
     // An editor publishes a new event right after every full read.
@@ -104,7 +126,7 @@ describe("exportCmsContent", () => {
   });
 
   it("succeeds on a retry when the change stops", async () => {
-    const collections = { pages: allPages(), events: [...RAW_EVENTS], "course-passes": [], "shop-products": [], artworks: [], ceramics: [] };
+    const collections = { pages: allPages(), events: [...RAW_EVENTS], "course-passes": [], "shop-products": [], artworks: [], ceramics: [], media: [] };
     const serve = fakePayloadFetch(collections);
     let changed = false;
     const fetchImpl = async (url) => {
@@ -136,7 +158,7 @@ describe("exportCmsContent", () => {
     );
     const events = [{ ...RAW_EVENTS[0], description: "", internalNote: "hemlig", createdBy: { email: "x@example.test" } }];
     const snapshot = await exportCmsContent(CMS_URL, {
-      fetchImpl: fakePayloadFetch({ pages, events, "course-passes": [], "shop-products": [], artworks: [], ceramics: [] }),
+      fetchImpl: fakePayloadFetch({ pages, events, "course-passes": [], "shop-products": [], artworks: [], ceramics: [], media: [] }),
     });
     const home = snapshot.pages.home;
 

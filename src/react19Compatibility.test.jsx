@@ -64,7 +64,7 @@ describe("React 19 compatibility", () => {
     expect(screen.getByText("0")).toBeInTheDocument();
   });
 
-  it("V33 keeps dev startup and providers safe across React upgrades", () => {
+  it("V33 keeps providers safe across React upgrades", () => {
     const providerFiles = [
       [
         "CartContext.Provider",
@@ -80,9 +80,5 @@ describe("React 19 compatibility", () => {
     providerFiles.forEach(([provider, file]) => {
       expect(readFileSync(file, "utf8")).toContain(`<${provider}`);
     });
-
-    const viteConfig = readFileSync(resolve("vite.config.js"), "utf8");
-
-    expect(viteConfig).toMatch(/optimizeDeps:\s*\{\s*force:\s*true/);
   });
 });

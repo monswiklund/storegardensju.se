@@ -27,6 +27,26 @@ describe("ProductProvider", () => {
     });
     expect(fetchShopProducts).toHaveBeenCalledTimes(1);
   });
+
+  it("surfaces a failed fetch as error instead of an empty shop", async () => {
+    fetchShopProducts.mockRejectedValueOnce(new Error("offline"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    let context;
+    const Probe = () => {
+      context = useContext(ProductContext);
+      return null;
+    };
+    render(
+      <ProductProvider>
+        <Probe />
+      </ProductProvider>,
+    );
+
+    await act(async () => {
+      await context.load();
+    });
+    expect(context.error).toMatch(/Kunde inte ladda/);
+  });
 });
 
 describe("toShopProduct", () => {

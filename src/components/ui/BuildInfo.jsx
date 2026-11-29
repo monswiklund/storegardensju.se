@@ -9,21 +9,31 @@ function BuildInfo() {
     const resetTimerRef = useRef(null);
 
     useEffect(() => {
-        fetch(`/build.json?t=${Date.now()}`, { cache: 'no-store' })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`Build info request failed: ${response.status}`);
-                }
-                return response.json();
-            })
-            .then(setBuildInfo)
-            .catch(() => {
-                setBuildInfo({
-                    version: '1.0.0-dev',
-                    buildTime: new Date().toISOString(),
-                    buildNumber: 'dev'
+        const load = () => {
+            // build.json is not hashed but the host caches it for ten minutes, so the default cache is right.
+            fetch('/build.json')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Build info request failed: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(setBuildInfo)
+                .catch(() => {
+                    setBuildInfo({
+                        version: '1.0.0-dev',
+                        buildTime: new Date().toISOString(),
+                        buildNumber: 'dev'
+                    });
                 });
-            });
+        };
+        // The footer line is not needed for the first paint: wait until the page is idle.
+        if (typeof window.requestIdleCallback === 'function') {
+            const id = window.requestIdleCallback(load);
+            return () => window.cancelIdleCallback(id);
+        }
+        const id = setTimeout(load, 2000);
+        return () => clearTimeout(id);
     }, []);
 
     const handleBuildClick = (e) => {

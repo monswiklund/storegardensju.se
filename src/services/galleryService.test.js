@@ -61,6 +61,30 @@ describe("galleryService", () => {
     expect(image.height).toBe(1000);
   });
 
+  it("exposes the card and medium variants beside the original, and null when a size is missing", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          docs: [
+            { id: 1, category: "overvaning", url: "/media/a.webp", sizes: { card: { url: "/media/a-800.webp" }, medium: { url: "/media/a-900.webp" } } },
+            { id: 2, category: "overvaning", url: "/media/b.webp", sizes: { card: { url: "/media/b-800.webp" } } },
+          ],
+        }),
+      })
+    );
+
+    const images = (await fetchGalleryCategories()).categories.find((category) => category.id === "overvaning").images;
+
+    expect(images[0]).toMatchObject({
+      path: "https://cms.storegardensju.se/media/a.webp",
+      cardPath: "https://cms.storegardensju.se/media/a-800.webp",
+      mediumPath: "https://cms.storegardensju.se/media/a-900.webp",
+    });
+    expect(images[1].mediumPath).toBeNull();
+  });
+
   it("preserves zero-based CMS order and legacy identities for featured images", async () => {
     vi.stubGlobal(
       "fetch",

@@ -96,28 +96,24 @@ function App() {
     };
   }, []);
 
-  // Initialize Lenis smooth scroll globally when motion is allowed.
-  // Lenis/GSAP loaded dynamically to keep them out of the initial bundle.
+  // Initialize Lenis smooth scroll globally for mouse users who allow motion. Touch devices
+  // scroll natively and reduced motion asks for no smoothing, so neither loads gsap or Lenis here;
+  // the parallax components import and register gsap themselves.
   useEffect(() => {
+    if (prefersReducedMotion || window.matchMedia?.("(pointer: coarse)").matches) return undefined;
+
     let cancelled = false;
     let cleanup;
 
     (async () => {
-      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+      const [{ default: gsap }, { ScrollTrigger }, { default: Lenis }] = await Promise.all([
         import("gsap"),
         import("gsap/ScrollTrigger"),
+        import("lenis"),
       ]);
       if (cancelled) return;
 
       gsap.registerPlugin(ScrollTrigger);
-
-      if (prefersReducedMotion) {
-        ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-        return;
-      }
-
-      const { default: Lenis } = await import("lenis");
-      if (cancelled) return;
 
       const lenis = new Lenis({
         duration: 1.2,
@@ -125,7 +121,6 @@ function App() {
         orientation: "vertical",
         smoothWheel: true,
         wheelMultiplier: 1,
-        smoothTouch: false,
         touchMultiplier: 2,
       });
 

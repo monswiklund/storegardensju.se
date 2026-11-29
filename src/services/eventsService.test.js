@@ -129,4 +129,13 @@ describe("schedule authority (CMS live answer vs build snapshot)", () => {
     expect(ids).toContain("course-pass-7");
     expect(new Set(ids).size).toBe(ids.length);
   });
+
+  it("shapes a snapshot schedule the way a live one is shaped", async () => {
+    const { shapePublicEvents, resolveSchedule, SNAPSHOT } = await load();
+
+    const shaped = shapePublicEvents(resolveSchedule(null, SNAPSHOT), Date.parse("2026-07-01T00:00:00Z"));
+
+    expect(shaped.source).toBe("snapshot");
+    expect(shaped.upcoming.length + shaped.past.length).toBe(SNAPSHOT.events.length + SNAPSHOT.coursePasses.length);
+  });
 });

@@ -1,5 +1,4 @@
 import { PageSection } from "../../../components";
-import PropTypes from "prop-types";
 
 const IS_DEV = import.meta.env.DEV;
 
@@ -61,9 +60,3 @@ function AdminLogin({ error, onRetry, onOpenAccess, onPreview }) {
 
 export default AdminLogin;
 
-AdminLogin.propTypes = {
-  error: PropTypes.string,
-  onRetry: PropTypes.func.isRequired,
-  onOpenAccess: PropTypes.func.isRequired,
-  onPreview: PropTypes.func.isRequired,
-};

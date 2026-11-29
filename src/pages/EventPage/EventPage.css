@@ -24,10 +24,18 @@
   justify-content: center;
   text-align: center;
   color: var(--text-light);
+  background-image: var(--hero-bg-card, none);
   background-size: cover;
   /* The floor communicates the usable event space better than the rafters alone. */
   background-position: center bottom;
   background-attachment: scroll;
+}
+
+/* The 800 px crop is enough on phones; the 1920 px one loads from 768 px up. */
+@media (min-width: 768px) {
+  .event-hero {
+    background-image: var(--hero-bg-full, none);
+  }
 }
 
 @media (min-width: 1024px) {

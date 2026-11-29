@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { Info } from "lucide-react";
 
 function InfoCallout({ onContact = undefined }) {
@@ -20,9 +19,5 @@ function InfoCallout({ onContact = undefined }) {
     </aside>
   );
 }
-
-InfoCallout.propTypes = {
-  onContact: PropTypes.func,
-};
 
 export default InfoCallout;

@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { useState, useEffect } from "react";
 import "./ParallaxHero.css";
 import ScrollCue from "./components/ScrollCue";
@@ -97,13 +96,5 @@ function ParallaxHero({
 
   return heroContent;
 }
-
-ParallaxHero.propTypes = {
-  image: PropTypes.string.isRequired,
-  title: PropTypes.string,
-  subtitle: PropTypes.string,
-  zIndex: PropTypes.number,
-  useWrapper: PropTypes.bool,
-};
 
 export default ParallaxHero;

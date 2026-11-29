@@ -4,6 +4,7 @@ import {
   fetchPageContent,
   fetchPageCopy,
   getPageContentSync,
+  fetchShopProducts,
   fetchTeamMembers,
   getPageCopySync,
   normalizePageAppearance,
@@ -145,5 +146,32 @@ describe("fetchTeamMembers", () => {
         image: { url: "https://cms.storegardensju.se/api/media/file/ann.webp" },
       }),
     ]);
+  });
+});
+
+describe("fetchShopProducts", () => {
+  afterEach(() => {
+    clearCmsPageCache();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("reads every page of products, not only the first 50", async () => {
+    const page = (docs, hasNextPage) => ({ ok: true, json: async () => ({ docs, totalDocs: 3, hasNextPage }) });
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(page([{ id: 1 }, { id: 2 }], true))
+      .mockResolvedValueOnce(page([{ id: 3 }], false));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(fetchShopProducts()).resolves.toHaveLength(3);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("warns and rejects when the CMS fails", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+
+    await expect(fetchShopProducts()).rejects.toThrow("offline");
+    expect(warn).toHaveBeenCalled();
   });
 });

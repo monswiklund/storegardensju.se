@@ -877,3 +877,8 @@
     transform: translateY(0);
   }
 }
+
+/* The picture wrapper must not take part in layout: the img keeps its box. */
+.mohippa-hero__media picture {
+  display: contents;
+}

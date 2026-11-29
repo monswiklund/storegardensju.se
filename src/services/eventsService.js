@@ -86,9 +86,8 @@ export function partitionCmsEvents(docs, now = Date.now()) {
   return result;
 }
 
-/** Events and course passes for the home calendar; `source` says where they came from. */
-export async function fetchPublicEvents(now = Date.now()) {
-  const schedule = resolveSchedule(await fetchCmsSchedule());
+/** Events and course passes for the home calendar, from a resolved schedule; `source` says where they came from. */
+export function shapePublicEvents(schedule, now = Date.now()) {
   const siteCopy = getPageCopySync("site");
   const docs = [
     // Shared links (?pastEvent=…) use the legacy id where an event has one.
@@ -96,4 +95,8 @@ export async function fetchPublicEvents(now = Date.now()) {
     ...schedule.coursePasses.map((coursePass) => coursePassAsEvent(coursePass, siteCopy)),
   ];
   return { source: schedule.source, ...partitionCmsEvents(docs, now) };
+}
+
+export async function fetchPublicEvents(now = Date.now()) {
+  return shapePublicEvents(resolveSchedule(await fetchCmsSchedule()), now);
 }

@@ -77,6 +77,8 @@ function MohippaPage() {
   useSeo(seoMeta.gruppdagar);
   const copy = usePageCopy("group-days");
   const media = usePageMedia("group-days");
+  const heroCard = media("hero", "/images/evenemang/slide2.webp", "card");
+  const heroFull = media("hero", "/images/evenemang/slide2.webp", "hero");
   const list = usePageLists("group-days");
   const heroFacts = list("hero-facts", []);
   const baseFeatures = list("package-features", []).map((feature, index) => ({
@@ -221,7 +223,10 @@ function MohippaPage() {
               </div>
 
               <div className="mohippa-hero__media" aria-hidden="true">
-                {media("hero", "/images/evenemang/slide2.webp", "hero") && <img src={media("hero", "/images/evenemang/slide2.webp", "hero")} alt="" />}
+                {heroFull && <picture>
+                  <source media="(min-width: 768px)" srcSet={heroFull} />
+                  <img src={heroCard} width="1920" height="1080" fetchPriority="high" decoding="async" alt="" />
+                </picture>}
               </div>
             </div>
           </section>

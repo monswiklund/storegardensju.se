@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Mail, X } from "lucide-react";
@@ -117,21 +116,5 @@ function CeramicFocus({ lightbox, pieces, tileFor, email, ask }) {
     document.body,
   );
 }
-
-CeramicFocus.propTypes = {
-  lightbox: PropTypes.shape({
-    isOpen: PropTypes.bool.isRequired,
-    currentIndex: PropTypes.number.isRequired,
-    closeLightbox: PropTypes.func.isRequired,
-    goToNextImage: PropTypes.func.isRequired,
-    goToPreviousImage: PropTypes.func.isRequired,
-    dialogRef: PropTypes.any,
-    closeButtonRef: PropTypes.any,
-  }).isRequired,
-  pieces: PropTypes.array.isRequired,
-  tileFor: PropTypes.func.isRequired,
-  email: PropTypes.string,
-  ask: PropTypes.string,
-};
 
 export default CeramicFocus;

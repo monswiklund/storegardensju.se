@@ -36,8 +36,7 @@ export function toShopProduct(doc) {
   };
 }
 
-const loadShopProducts = async () =>
-  (await fetchShopProducts().catch(() => [])).map(toShopProduct);
+const loadShopProducts = async () => (await fetchShopProducts()).map(toShopProduct);
 
 /**
  * ProductProvider - Global provider för produktdata

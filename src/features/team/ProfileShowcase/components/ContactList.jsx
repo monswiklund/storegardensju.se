@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import {
   Phone,
   Mail,
@@ -104,17 +103,5 @@ function ContactList({ contact = null }) {
     </div>
   );
 }
-
-ContactList.propTypes = {
-  contact: PropTypes.shape({
-    phone: PropTypes.string,
-    email: PropTypes.string,
-    address: PropTypes.string,
-    github: PropTypes.string,
-    linkedin: PropTypes.string,
-    instagram: PropTypes.string,
-    webpage: PropTypes.string,
-  }),
-};
 
 export default ContactList;

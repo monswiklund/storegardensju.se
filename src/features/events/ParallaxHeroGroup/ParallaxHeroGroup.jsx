@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef } from 'react';
-import PropTypes from 'prop-types';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './ParallaxHeroGroup.css';
@@ -19,6 +18,7 @@ function ParallaxHeroGroup({ children }) {
 
     const heroes = group.querySelectorAll('.parallax-hero');
     if (heroes.length === 0) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
     // Check if mobile device (under 768px)
     const isMobile = window.matchMedia('(max-width: 768px)').matches;
@@ -96,9 +96,5 @@ function ParallaxHeroGroup({ children }) {
     </div>
   );
 }
-
-ParallaxHeroGroup.propTypes = {
-  children: PropTypes.node.isRequired,
-};
 
 export default ParallaxHeroGroup;
