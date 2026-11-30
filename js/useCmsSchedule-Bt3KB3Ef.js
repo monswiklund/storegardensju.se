@@ -1,0 +1,1 @@
+import{r as s}from"./vendor-C0TDqfy_.js";import{aH as l,aI as a}from"./index-hljEPQKz.js";function n(){const[r,u]=s.useState(()=>({...l(null),settled:!1}));return s.useEffect(()=>{let e=!0;return a().then(t=>{e&&u(c=>({...t.source==="cms"?t:c,settled:!0}))}),()=>{e=!1}},[]),r}export{n as u};
