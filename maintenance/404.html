@@ -25,6 +25,10 @@
       /* The handwritten logo is revealed left to right, then the line keeps working. */
       h1 img { animation: write 1.8s cubic-bezier(0.6, 0, 0.3, 1) both; }
       p { animation: fade 0.8s ease-out 1.4s both; }
+      .contact { margin-top: 2rem; font-size: 0.95rem; }
+      .contact a { color: #367862; text-underline-offset: 3px; }
+      .contact a:hover { color: #2b6451; }
+      .contact a:focus-visible { outline: 2px solid #367862; outline-offset: 3px; border-radius: 2px; }
       .rule { animation: fade 0.6s ease-out 1.2s both, work 2.8s ease-in-out 1.8s infinite; }
       @keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
       @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -39,6 +43,7 @@
       <h1><img src="https://media.storegardensju.se/media-c0a7592815264a8e7e550bd2a176c8c05dfcefd1ecaac1d9fe33f3096aac918d.webp" alt="Storegården 7" /></h1>
       <hr class="rule" />
       <p>Webbplatsen är under uppbyggnad.</p>
+      <p class="contact">Frågor &amp; kontakt: <a href="mailto:storegardensju@gmail.com">storegardensju@gmail.com</a></p>
     </main>
   </body>
 </html>
