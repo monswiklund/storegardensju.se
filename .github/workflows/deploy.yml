@@ -42,7 +42,9 @@ jobs:
         run: npm test
 
       # Fails when the CMS cannot be read, so Pages keeps the previous site instead of one without events.
+      # While the repository variable MAINTENANCE is "true", the site shows only maintenance/.
       - name: Build
+        if: vars.MAINTENANCE != 'true'
         run: npm run build
         env:
           VITE_API_URL: https://api.storegardensju.se
@@ -51,4 +53,4 @@ jobs:
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
+          publish_dir: ${{ vars.MAINTENANCE == 'true' && './maintenance' || './dist' }}

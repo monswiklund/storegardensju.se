@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Storegården 7 – Under uppbyggnad</title>
+    <meta name="description" content="Storegården 7 utanför Lidköping. Webbplatsen är under uppbyggnad." />
+    <link rel="icon" href="https://media.storegardensju.se/media-c0a7592815264a8e7e550bd2a176c8c05dfcefd1ecaac1d9fe33f3096aac918d.webp" type="image/webp" />
+    <style>
+      html, body { height: 100%; margin: 0; }
+      body {
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+        background: #fdfcf9;
+        color: #1a2519;
+        font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+        text-align: center;
+      }
+      h1 img { display: block; width: min(280px, 70vw); height: auto; margin: 0 auto; }
+      h1 { margin: 0 0 0.75rem; font-size: clamp(2rem, 7vw, 3.5rem); font-weight: 400; }
+      p { margin: 0; color: #59655f; font-family: Lato, system-ui, sans-serif; font-size: 1.125rem; }
+      .rule { width: 48px; height: 2px; margin: 1.25rem auto; background: #b99470; border: 0; }
+      /* The handwritten logo is revealed left to right, then the line keeps working. */
+      h1 img { animation: write 1.8s cubic-bezier(0.6, 0, 0.3, 1) both; }
+      p { animation: fade 0.8s ease-out 1.4s both; }
+      .rule { animation: fade 0.6s ease-out 1.2s both, work 2.8s ease-in-out 1.8s infinite; }
+      @keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+      @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes work { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(2.5); } }
+      @media (prefers-reduced-motion: reduce) {
+        h1 img, p, .rule { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1><img src="https://media.storegardensju.se/media-c0a7592815264a8e7e550bd2a176c8c05dfcefd1ecaac1d9fe33f3096aac918d.webp" alt="Storegården 7" /></h1>
+      <hr class="rule" />
+      <p>Webbplatsen är under uppbyggnad.</p>
+    </main>
+  </body>
+</html>
